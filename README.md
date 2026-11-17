@@ -1,0 +1,28 @@
+# Parametric Diffusion
+
+This project studies whether a residual-based error estimate can determine when a POD–Galerkin reduced-order model (ROM) meets a prescribed tolerance. If the estimate exceeds the tolerance, the solver falls back to a full-order model (FOM). The experiment measures accuracy, fallback frequency, and total online cost.
+
+## Benchmark
+
+The model is a one-dimensional steady diffusion problem on $x\in(0,1)$ with unit forcing and homogeneous Dirichlet boundary conditions.
+
+$$
+-\frac{d}{dx}\left(a(x;\mu)\frac{du}{dx}\right)=1,
+\qquad u(0)=u(1)=0,
+\qquad a(x;\mu)=1+\mu\sin(2\pi x),
+\qquad 0\le\mu\le0.9.
+$$
+
+## Experiment plan
+
+1. Implement a conservative finite-difference FOM. Verify it against $u(x)=x(1-x)/2$ at $\mu=0$ and run a grid-refinement study.
+2. Build proper orthogonal decomposition (POD) bases from FOM snapshots in $[0,0.5]$ and solve the projected systems using Galerkin projection. Use separate parameter sets for basis construction, tolerance calibration, and final evaluation. Evaluate on held-out points in $[0,0.5]$ and on points in $(0.5,0.9]$.
+3. Measure the discrete ROM error and compare it with the residual indicator and the error bound derived from a positive lower bound on the smallest eigenvalue of the FOM matrix.
+4. Compare plain FOM, ROM, and ROM with FOM fallback. Report error, bound tightness, false acceptances, fallback frequency, and measured runtime. Account for both offline basis construction and online checking and fallback.
+
+The project is at the experiment design stage. FOM implementation and verification are the first milestones.
+
+## Project documents
+
+- [Project brief](docs/Parametric_Diffusion_Project_Brief.md)
+- [One-page research proposal](docs/AMATH600_Research_Proposal_Qingyuan_Zhang.pdf)
