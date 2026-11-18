@@ -20,9 +20,19 @@ $$
 3. Measure the discrete ROM error and compare it with the residual indicator and the error bound derived from a positive lower bound on the smallest eigenvalue of the FOM matrix.
 4. Compare plain FOM, ROM, and ROM with FOM fallback. Report error, bound tightness, false acceptances, fallback frequency, and measured runtime. Account for both offline basis construction and online checking and fallback.
 
-The project is at the experiment design stage. FOM implementation and verification are the first milestones.
+## FOM verification
+
+Install the dependencies and run the verification from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+python -m experiments.verify_fom
+```
+
+The run regenerates the [measurement CSVs](results/fom) and the [verification report](docs/FOM_Verification.md), including the working-grid choice for POD.
 
 ## Project documents
 
 - [Project brief](docs/Parametric_Diffusion_Project_Brief.md)
 - [One-page research proposal](docs/AMATH600_Research_Proposal_Qingyuan_Zhang.pdf)
+- [Research plan](docs/Research_Plan.md)

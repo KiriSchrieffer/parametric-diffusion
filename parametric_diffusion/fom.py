@@ -1,0 +1,37 @@
+"""Conservative finite differences for the one-dimensional diffusion model."""
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.linalg import solve_banded
+
+
+def assemble_bands(mu: float, n: int) -> NDArray[np.float64]:
+    """Assemble the interior operator in SciPy's (1, 1) banded layout.
+
+    The mesh has n equal subintervals and n - 1 interior nodes.
+    """
+    if n < 1:
+        raise ValueError("n must be a positive number of subintervals")
+    if not 0.0 <= mu <= 0.9:
+        raise ValueError("mu must be in [0, 0.9]")
+
+    h = 1.0 / n
+    midpoints = (np.arange(n) + 0.5) * h
+    scaled_faces = (1.0 + mu * np.sin(2.0 * np.pi * midpoints)) / h**2
+
+    # Each face contributes to both of its neighboring flux balances.
+    bands = np.zeros((3, n - 1))
+    bands[1] = scaled_faces[:-1] + scaled_faces[1:]
+    bands[0, 1:] = -scaled_faces[1:-1]
+    bands[2, :-1] = -scaled_faces[1:-1]
+    return bands
+
+
+def solve_fom(mu: float, n: int) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return the nodal grid and discrete solution, including both boundaries."""
+    bands = assemble_bands(mu, n)
+    x = np.linspace(0.0, 1.0, n + 1)
+    u = np.zeros_like(x)
+    if n > 1:
+        u[1:-1] = solve_banded((1, 1), bands, np.ones(n - 1))
+    return x, u
