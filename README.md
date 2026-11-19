@@ -41,6 +41,16 @@ python -m experiments.calibrate_pod
 
 The run regenerates the [training snapshots and calibration CSVs](results/pod) and the [experiment record](docs/POD_Calibration.md).
 
+## POD residual bounds and held-out tests
+
+Run the evaluation from the repository root with the dependencies in `requirements.txt`.
+
+```bash
+python -m experiments.evaluate_pod
+```
+
+The run reads the [frozen configuration](experiments/pod_evaluation.json) and the saved training snapshots. It regenerates the [calibration and test data](results/pod/evaluation), [test error figure](results/pod/evaluation/test_error.pdf), and [evaluation record](docs/POD_Test_Evaluation.md).
+
 ## Project documents
 
 - [Project brief](docs/Parametric_Diffusion_Project_Brief.md)
