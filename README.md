@@ -31,6 +31,16 @@ python -m experiments.verify_fom
 
 The run regenerates the [measurement CSVs](results/fom) and the [verification report](docs/FOM_Verification.md), including the working-grid choice for POD.
 
+## POD calibration
+
+With the same dependencies, run the calibration from the repository root.
+
+```bash
+python -m experiments.calibrate_pod
+```
+
+The run regenerates the [training snapshots and calibration CSVs](results/pod) and the [experiment record](docs/POD_Calibration.md).
+
 ## Project documents
 
 - [Project brief](docs/Parametric_Diffusion_Project_Brief.md)

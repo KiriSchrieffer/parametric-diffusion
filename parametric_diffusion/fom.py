@@ -27,6 +27,18 @@ def assemble_bands(mu: float, n: int) -> NDArray[np.float64]:
     return bands
 
 
+def apply_bands(bands: NDArray[np.float64], values: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Apply the interior operator to a vector or a matrix of column vectors."""
+    if values.ndim not in (1, 2) or values.shape[0] != bands.shape[1]:
+        raise ValueError("values must have one row per interior node")
+
+    columns = values[:, None] if values.ndim == 1 else values
+    product = bands[1, :, None] * columns
+    product[:-1] += bands[0, 1:, None] * columns[1:]
+    product[1:] += bands[2, :-1, None] * columns[:-1]
+    return product.reshape(values.shape)
+
+
 def solve_fom(mu: float, n: int) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Return the nodal grid and discrete solution, including both boundaries."""
     bands = assemble_bands(mu, n)

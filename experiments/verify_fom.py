@@ -10,6 +10,7 @@ import numpy as np
 import scipy
 from scipy.integrate import IntegrationWarning, quad
 
+from experiments.output import markdown_table, write_csv
 from parametric_diffusion.fom import solve_fom
 
 
@@ -90,21 +91,9 @@ def measure():
     return analytic, convergence, reference_check
 
 
-def write_csv(path, rows):
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=rows[0].keys(), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-
-
 def read_csv(path):
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
-
-
-def markdown_table(headers, rows):
-    table_rows = [headers, ["---"] * len(headers), *rows]
-    return "\n".join(f"| {' | '.join(row)} |" for row in table_rows)
 
 
 def render_report(analytic, convergence, reference_check):
