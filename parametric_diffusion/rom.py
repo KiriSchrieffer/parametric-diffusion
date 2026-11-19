@@ -1,6 +1,7 @@
 """Proper orthogonal decomposition and Galerkin projection."""
 
 from collections.abc import Iterable
+from math import pi, sin, sqrt
 
 import numpy as np
 from numpy.typing import NDArray
@@ -40,3 +41,14 @@ def solve_rom(mu: float, basis: NDArray[np.float64]) -> tuple[NDArray[np.float64
     u = np.zeros_like(x)
     u[1:-1] = basis @ coefficients
     return x, u
+
+
+def residual_bound(
+    mu: float, bands: NDArray[np.float64], interior: NDArray[np.float64]
+) -> tuple[float, float, float]:
+    """Return rho_h, alpha_h, and Delta for the given unit-forcing approximation."""
+    h = 1.0 / (bands.shape[1] + 1)
+    residual = 1.0 - apply_bands(bands, interior)
+    rho_h = sqrt(h) * float(np.linalg.norm(residual))
+    alpha_h = (1.0 - mu) * (4.0 / h**2) * sin(pi * h / 2.0)**2
+    return rho_h, alpha_h, rho_h / alpha_h
