@@ -51,6 +51,18 @@ python -m experiments.evaluate_pod
 
 The run reads the [frozen configuration](experiments/pod_evaluation.json) and the saved training snapshots. It regenerates the [calibration and test data](results/pod/evaluation), [test error figure](results/pod/evaluation/test_error.pdf), and [evaluation record](docs/POD_Test_Evaluation.md).
 
+## ROM fallback audit
+
+Run the frozen online policy and audit its decisions from the repository root.
+
+```bash
+python -m experiments.evaluate_fallback
+```
+
+The run regenerates the [pointwise audit, count table, solution arrays, and figure](results/pod/fallback). Accepted cases get a separate audit FOM solve. Each online fallback solve also supplies the audit reference for that case.
+
+The [one-page brief](docs/POD_Fallback_Brief.pdf) includes the figure and count table. To render the PDF after editing the [HTML source](docs/POD_Fallback_Brief.html), run `python -m experiments.fallback_brief`.
+
 ## Project documents
 
 - [Project brief](docs/Parametric_Diffusion_Project_Brief.md)

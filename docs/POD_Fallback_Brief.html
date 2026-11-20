@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Residual-based fallback for parametric diffusion</title>
+  <style>
+    @page { size: letter; margin: 0.6in; }
+    body { margin: 2.5rem auto; max-width: 7.3in; padding: 0 1rem;
+            color: #152632; font: 11pt/1.4 Georgia, serif; }
+    h1 { font: bold 20pt/1.2 system-ui, sans-serif; margin: 0 0 0.6rem; }
+    p { margin: 0 0 0.55rem; }
+    .equation { text-align: center; }
+    figure { margin: 0.8rem 0; }
+    object { display: block; width: 100%; aspect-ratio: 7.2 / 3.8; }
+    figcaption { margin-top: 0.2rem; font-size: 9pt; }
+    table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 0.8rem;
+             font: 9pt/1.2 system-ui, sans-serif; }
+    caption { text-align: left; font-weight: bold; margin-bottom: 0.3rem; }
+    th, td { text-align: center; padding: 0.4rem 0.18rem; }
+    th { background: #eaf0f4; }
+    th:first-child, td:first-child { text-align: left; padding-left: 0.5rem; }
+    tbody tr:last-child { border-top: 1px solid #aab6c0; font-weight: bold; }
+    .scope { font-size: 9pt; color: #475863; }
+    @media print { body { margin: 0; max-width: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <h1>Residual-based fallback for parametric diffusion</h1>
+  <p>We study steady diffusion on 0 &lt; x &lt; 1 with unit forcing and zero boundary values.</p>
+  <p class="equation">−(a u′)′ = 1, &#160; a(x; μ) = 1 + μ sin(2πx), &#160; u(0) = u(1) = 0.</p>
+  <p>On a uniform grid with N = 256 subintervals and h = 1/256,
+     proper orthogonal decomposition of 21 full-order model (FOM) snapshots
+     with μ in [0, 0.5] supplies a 4-mode basis
+     for a Galerkin reduced-order model (ROM). At each of 40 held-out parameters,
+     the policy solves the ROM and computes the full residual bound
+     Δ = √h ‖b − A<sub>h</sub>u<sub>ROM</sub>‖<sub>2</sub>/α<sub>h</sub>, where α<sub>h</sub>
+     lower-bounds the smallest eigenvalue of A<sub>h</sub>. The policy accepts the ROM when
+     Δ ≤ τ = 10<sup>-4</sup> and solves the FOM otherwise. The audit compares the ROM and the returned
+     solution to the FOM on the same grid using the absolute discrete error
+     e = √h ‖u<sub>FOM</sub> − u<sub>candidate</sub>‖<sub>2</sub>.</p>
+  <figure>
+    <object data="../results/pod/fallback/fallback_decisions.pdf" type="application/pdf">
+      <a href="../results/pod/fallback/fallback_decisions.pdf">Open the decision figure</a>
+    </object>
+    <figcaption><b>Figure 1.</b> Filled markers show the ROM error before fallback and identify
+      the online decision. Hollow diamonds show Δ. The dashed line is τ, and the dotted line
+      marks the training boundary.</figcaption>
+  </figure>
+  <table>
+    <caption>Decision audit by test split</caption>
+    <thead><tr>
+      <th>Test split</th><th>Tested</th><th>Accepted</th><th>Fallbacks</th>
+      <th>False<br />accepts</th><th>Necessary<br />fallbacks</th>
+      <th>Unnecessary<br />fallbacks</th>
+    </tr></thead>
+    <tbody>
+<tr><td>In range</td><td>20</td><td>20</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Out of range</td><td>20</td><td>0</td><td>20</td><td>0</td><td>8</td><td>12</td></tr>
+<tr><td>Total</td><td>40</td><td>20</td><td>20</td><td>0</td><td>8</td><td>12</td></tr>
+    </tbody>
+  </table>
+  <p>The policy returned the ROM at 20 of 20 in-range points.
+     Of the 20 out-of-range fallbacks, <b>12 (60%)</b> had a ROM already
+     within tolerance. The returned solution met the tolerance at all 40 test points.</p>
+  <p>At μ = 0.74, Δ = 1.8503 × 10<sup>-2</sup> &gt; τ triggered FOM fallback. The audited e<sub>ROM</sub> = 8.2504 × 10<sup>-5</sup> ≤ τ shows this was an unnecessary fallback. At μ = 0.76, Δ = 2.5426 × 10<sup>-2</sup> &gt; τ triggered FOM fallback. The audited e<sub>ROM</sub> = 1.0971 × 10<sup>-4</sup> &gt; τ shows this was a necessary fallback.</p>
+  <p class="scope">These results concern the 40 sampled parameters and the
+     absolute error relative to the same-grid FOM.</p>
+</body>
+</html>

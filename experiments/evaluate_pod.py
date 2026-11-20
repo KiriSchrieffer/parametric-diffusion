@@ -19,6 +19,12 @@ from experiments.check_pod_bound import (
 from experiments.output import markdown_table, write_csv
 
 
+PLOT_STYLE = {
+    "font.size": 10, "axes.labelsize": 10, "axes.titlesize": 13,
+    "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
+}
+
+
 def measure_test(config, modes):
     k = config["k"]
     bases = {k: modes[:, :k]}
@@ -39,8 +45,8 @@ def scientific_tex(value):
     return power if mantissa == "1" else rf"{mantissa}\times {power}"
 
 
-def make_figure(config, rows, show_bound):
-    figure = Figure(figsize=(7, 4.4), layout="constrained")
+def make_error_axes(config, figsize=(7, 4.4)):
+    figure = Figure(figsize=figsize, layout="constrained")
     ax = figure.subplots()
     ax.set_yscale("log")
     ax.set_xlim(-0.012, 0.925)
@@ -54,7 +60,24 @@ def make_figure(config, rows, show_bound):
         boundary + 0.013, 0.97, rf"Training boundary $\mu={boundary:g}$",
         transform=ax.get_xaxis_transform(), va="top", color="#46515e", fontsize=9,
     )
+    ax.set_xlabel(r"Diffusion parameter $\mu$")
+    return figure, ax
 
+
+def plot_bound_and_tolerance(ax, config, rows):
+    ax.scatter(
+        [row["mu"] for row in rows], [row["Delta"] for row in rows],
+        s=21, facecolors="none", edgecolors="#68558b", marker="D",
+        linewidths=0.85, label=r"Residual upper bound $\Delta$",
+    )
+    ax.axhline(
+        config["tau"], color="#697481", linewidth=1.1, linestyle=(0, (6, 3)),
+        label=rf"Tolerance $\tau={scientific_tex(config['tau'])}$",
+    )
+
+
+def make_figure(config, rows, show_bound):
+    figure, ax = make_error_axes(config)
     styles = (
         ("in_range", "In-range test error", "#176391", "o"),
         ("out_of_range", "Out-of-range test error", "#b94720", "s"),
@@ -66,17 +89,8 @@ def make_figure(config, rows, show_bound):
             s=24, color=color, marker=marker, linewidths=0, label=label, zorder=3,
         )
     if show_bound:
-        ax.scatter(
-            [row["mu"] for row in rows], [row["Delta"] for row in rows],
-            s=21, facecolors="none", edgecolors="#68558b", marker="D",
-            linewidths=0.85, label=r"Residual upper bound $\Delta$",
-        )
-        ax.axhline(
-            config["tau"], color="#697481", linewidth=1.1, linestyle=(0, (6, 3)),
-            label=rf"Tolerance $\tau={scientific_tex(config['tau'])}$",
-        )
+        plot_bound_and_tolerance(ax, config, rows)
 
-    ax.set_xlabel(r"Diffusion parameter $\mu$")
     ax.set_ylabel("Discrete error or bound" if show_bound else "Discrete absolute error")
     ax.set_title(
         f"POD–Galerkin test error ($N={config['N']}$, $k={config['k']}$)",
@@ -176,10 +190,7 @@ def main():
         x=np.linspace(0.0, 1.0, config["N"] + 1),
         u_fom_minus_u_rom=differences,
     )
-    with mpl.rc_context({
-        "font.size": 10, "axes.labelsize": 10, "axes.titlesize": 13,
-        "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42,
-    }):
+    with mpl.rc_context(PLOT_STYLE):
         figure = make_figure(config, rows, show_bound=not violations)
         figure.savefig(OUTPUT / "test_error.pdf", metadata={"CreationDate": None, "ModDate": None})
 
