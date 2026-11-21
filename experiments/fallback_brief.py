@@ -30,21 +30,19 @@ def example_sentence(row):
     bound_relation = "≤" if row["Delta"] <= row["tau"] else "&gt;"
     error_relation = "≤" if row["e_ROM"] <= row["tau"] else "&gt;"
     outcomes = {
-        "unnecessary_fallback": "an unnecessary fallback",
+        "unnecessary_fallback": "a conservative fallback",
         "necessary_fallback": "a necessary fallback",
         "correct_accept": "a correct acceptance",
         "false_accept": "a false acceptance",
     }
-    action = "FOM fallback" if row["decision"] == "fallback" else "ROM acceptance"
     return (
-        f"At μ = {row['mu']:g}, Δ = {bound} {bound_relation} τ triggered {action}. "
-        f"The audited e<sub>ROM</sub> = {error} {error_relation} τ shows this was "
-        f"{outcomes[row['audit_class']]}."
+        f"At μ = {row['mu']:g}, Δ = {bound} {bound_relation} τ and "
+        f"e<sub>ROM</sub> = {error} {error_relation} τ indicate {outcomes[row['audit_class']]}."
     )
 
 
 def render_brief(config, rows, totals):
-    inside, outside, overall = totals
+    _, outside, overall = totals
     groups = ("In range", "Out of range", "Total")
     count_fields = (
         "tests", "accepted", "fallbacks", "false_accepts",
@@ -59,9 +57,9 @@ def render_brief(config, rows, totals):
     by_mu = {row["mu"]: row for row in rows}
     training = config["parameters"]["training"]
     tau = scientific_html(config["tau"])
-    redundant = outside["unnecessary_fallbacks"]
+    conservative = outside["unnecessary_fallbacks"]
     fallbacks = outside["fallbacks"]
-    percentage = f" ({redundant / fallbacks:.0%})" if fallbacks else ""
+    percentage = f" ({conservative / fallbacks:.0%} of those fallbacks)" if fallbacks else ""
     passed = sum(row["final_within_tolerance"] for row in rows)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -74,6 +72,7 @@ def render_brief(config, rows, totals):
             color: #152632; font: 11pt/1.4 Georgia, serif; }}
     h1 {{ font: bold 20pt/1.2 system-ui, sans-serif; margin: 0 0 0.6rem; }}
     p {{ margin: 0 0 0.55rem; }}
+    .byline {{ font: 11pt/1.3 system-ui, sans-serif; color: #475863; margin-bottom: 0.9rem; }}
     .equation {{ text-align: center; }}
     figure {{ margin: 0.8rem 0; }}
     object {{ display: block; width: 100%; aspect-ratio: 7.2 / 3.8; }}
@@ -85,23 +84,24 @@ def render_brief(config, rows, totals):
     th {{ background: #eaf0f4; }}
     th:first-child, td:first-child {{ text-align: left; padding-left: 0.5rem; }}
     tbody tr:last-child {{ border-top: 1px solid #aab6c0; font-weight: bold; }}
-    .scope {{ font-size: 9pt; color: #475863; }}
     @media print {{ body {{ margin: 0; max-width: none; padding: 0; }} }}
   </style>
 </head>
 <body>
   <h1>Residual-based fallback for parametric diffusion</h1>
-  <p>We study steady diffusion on 0 &lt; x &lt; 1 with unit forcing and zero boundary values.</p>
+  <p class="byline">Qingyuan Zhang</p>
+  <p>Can a residual bound certify a reduced solution at an unseen parameter?
+     I study steady diffusion on 0 &lt; x &lt; 1 with unit forcing and zero boundary values.</p>
   <p class="equation">−(a u′)′ = 1, &#160; a(x; μ) = 1 + μ sin(2πx), &#160; u(0) = u(1) = 0.</p>
-  <p>On a uniform grid with N = {config['N']} subintervals and h = 1/{config['N']},
-     proper orthogonal decomposition of {len(training)} full-order model (FOM) snapshots
-     with μ in [{min(training):g}, {max(training):g}] supplies a {config['k']}-mode basis
-     for a Galerkin reduced-order model (ROM). At each of {overall['tests']} held-out parameters,
-     the policy solves the ROM and computes the full residual bound
-     Δ = √h ‖b − A<sub>h</sub>u<sub>ROM</sub>‖<sub>2</sub>/α<sub>h</sub>, where α<sub>h</sub>
-     lower-bounds the smallest eigenvalue of A<sub>h</sub>. The policy accepts the ROM when
-     Δ ≤ τ = {tau} and solves the FOM otherwise. The audit compares the ROM and the returned
-     solution to the FOM on the same grid using the absolute discrete error
+  <p>Conservative finite differences give a full-order model (FOM) A<sub>h</sub>u = b
+     on N = {config['N']} equal subintervals with h = 1/{config['N']}.
+     Proper orthogonal decomposition (POD) of {len(training)}
+     FOM snapshots over μ ∈ [{min(training):g}, {max(training):g}] supplies {config['k']} modes for
+     a Galerkin reduced-order model (ROM). The policy accepts the ROM when the residual bound
+     Δ = √h ‖b − A<sub>h</sub>u<sub>ROM</sub>‖<sub>2</sub>/α<sub>h</sub> satisfies Δ ≤ τ = {tau}
+     and solves the FOM otherwise. Here α<sub>h</sub> lower-bounds the smallest eigenvalue of
+     A<sub>h</sub>. I compare the ROM and the returned solution with the same-grid FOM
+     using the absolute discrete error
      e = √h ‖u<sub>FOM</sub> − u<sub>candidate</sub>‖<sub>2</sub>.</p>
   <figure>
     <object data="../results/pod/fallback/fallback_decisions.pdf" type="application/pdf">
@@ -116,18 +116,16 @@ def render_brief(config, rows, totals):
     <thead><tr>
       <th>Test split</th><th>Tested</th><th>Accepted</th><th>Fallbacks</th>
       <th>False<br />accepts</th><th>Necessary<br />fallbacks</th>
-      <th>Unnecessary<br />fallbacks</th>
+      <th>Conservative<br />fallbacks</th>
     </tr></thead>
     <tbody>
 {table_rows}
     </tbody>
   </table>
-  <p>The policy returned the ROM at {inside['accepted']} of {inside['tests']} in-range points.
-     Of the {fallbacks} out-of-range fallbacks, <b>{redundant}{percentage}</b> had a ROM already
-     within tolerance. The returned solution met the tolerance at all {passed} test points.</p>
+  <p>Of the {fallbacks} out-of-range fallbacks, {outside['necessary_fallbacks']} were necessary
+     and <b>{conservative}{percentage}</b> were conservative because the ROM already met tolerance.
+     The returned solution met the tolerance at {passed} of {overall['tests']} held-out points.</p>
   <p>{example_sentence(by_mu[0.74])} {example_sentence(by_mu[0.76])}</p>
-  <p class="scope">These results concern the {overall['tests']} sampled parameters and the
-     absolute error relative to the same-grid FOM.</p>
 </body>
 </html>
 """
@@ -155,9 +153,9 @@ def compile_brief(source):
     ink = HexColor("#152632")
     base = ParagraphStyle("body", fontName="BriefSerif", fontSize=10.2, leading=14, textColor=ink)
     title = ParagraphStyle("title", parent=base, fontName="BriefSansBold", fontSize=19, leading=24)
+    byline = ParagraphStyle("byline", parent=base, fontName="BriefSans", textColor=HexColor("#475863"))
     equation = ParagraphStyle("equation", parent=base, alignment=TA_CENTER)
     caption = ParagraphStyle("caption", parent=base, fontSize=8.7, leading=11.3)
-    scope = ParagraphStyle("scope", parent=caption, textColor=HexColor("#475863"))
     table_text = ParagraphStyle("table", parent=caption, fontName="BriefSans")
     table_bold = ParagraphStyle("table bold", parent=table_text, fontName="BriefSansBold")
     table_number = ParagraphStyle("table number", parent=table_text, alignment=TA_CENTER)
@@ -181,9 +179,9 @@ def compile_brief(source):
 
     for block in body:
         if block.tag == "h1":
-            place_paragraph(block, title, 10)
+            place_paragraph(block, title, 4)
         elif block.tag == "p":
-            styles = {"equation": equation, "scope": scope}
+            styles = {"byline": byline, "equation": equation}
             place_paragraph(block, styles.get(block.get("class"), base), 5)
         elif block.tag == "figure":
             chart_path = source.parent / block.find("object").get("data")
@@ -228,7 +226,9 @@ def compile_brief(source):
     first_page = document.add_page(PdfReader(buffer).pages[0])
     first_page.merge_transformed_page(chart_page, chart_position)
     first_page.compress_content_streams()
-    document.add_metadata({"/Title": body.findtext("h1")})
+    document.add_metadata({
+        "/Title": body.findtext("h1"), "/Author": body.findtext("p[@class='byline']", default=""),
+    })
     with source.with_suffix(".pdf").open("wb") as handle:
         document.write(handle)
 

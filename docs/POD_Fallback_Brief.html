@@ -9,6 +9,7 @@
             color: #152632; font: 11pt/1.4 Georgia, serif; }
     h1 { font: bold 20pt/1.2 system-ui, sans-serif; margin: 0 0 0.6rem; }
     p { margin: 0 0 0.55rem; }
+    .byline { font: 11pt/1.3 system-ui, sans-serif; color: #475863; margin-bottom: 0.9rem; }
     .equation { text-align: center; }
     figure { margin: 0.8rem 0; }
     object { display: block; width: 100%; aspect-ratio: 7.2 / 3.8; }
@@ -20,23 +21,24 @@
     th { background: #eaf0f4; }
     th:first-child, td:first-child { text-align: left; padding-left: 0.5rem; }
     tbody tr:last-child { border-top: 1px solid #aab6c0; font-weight: bold; }
-    .scope { font-size: 9pt; color: #475863; }
     @media print { body { margin: 0; max-width: none; padding: 0; } }
   </style>
 </head>
 <body>
   <h1>Residual-based fallback for parametric diffusion</h1>
-  <p>We study steady diffusion on 0 &lt; x &lt; 1 with unit forcing and zero boundary values.</p>
+  <p class="byline">Qingyuan Zhang</p>
+  <p>Can a residual bound certify a reduced solution at an unseen parameter?
+     I study steady diffusion on 0 &lt; x &lt; 1 with unit forcing and zero boundary values.</p>
   <p class="equation">−(a u′)′ = 1, &#160; a(x; μ) = 1 + μ sin(2πx), &#160; u(0) = u(1) = 0.</p>
-  <p>On a uniform grid with N = 256 subintervals and h = 1/256,
-     proper orthogonal decomposition of 21 full-order model (FOM) snapshots
-     with μ in [0, 0.5] supplies a 4-mode basis
-     for a Galerkin reduced-order model (ROM). At each of 40 held-out parameters,
-     the policy solves the ROM and computes the full residual bound
-     Δ = √h ‖b − A<sub>h</sub>u<sub>ROM</sub>‖<sub>2</sub>/α<sub>h</sub>, where α<sub>h</sub>
-     lower-bounds the smallest eigenvalue of A<sub>h</sub>. The policy accepts the ROM when
-     Δ ≤ τ = 10<sup>-4</sup> and solves the FOM otherwise. The audit compares the ROM and the returned
-     solution to the FOM on the same grid using the absolute discrete error
+  <p>Conservative finite differences give a full-order model (FOM) A<sub>h</sub>u = b
+     on N = 256 equal subintervals with h = 1/256.
+     Proper orthogonal decomposition (POD) of 21
+     FOM snapshots over μ ∈ [0, 0.5] supplies 4 modes for
+     a Galerkin reduced-order model (ROM). The policy accepts the ROM when the residual bound
+     Δ = √h ‖b − A<sub>h</sub>u<sub>ROM</sub>‖<sub>2</sub>/α<sub>h</sub> satisfies Δ ≤ τ = 10<sup>-4</sup>
+     and solves the FOM otherwise. Here α<sub>h</sub> lower-bounds the smallest eigenvalue of
+     A<sub>h</sub>. I compare the ROM and the returned solution with the same-grid FOM
+     using the absolute discrete error
      e = √h ‖u<sub>FOM</sub> − u<sub>candidate</sub>‖<sub>2</sub>.</p>
   <figure>
     <object data="../results/pod/fallback/fallback_decisions.pdf" type="application/pdf">
@@ -51,7 +53,7 @@
     <thead><tr>
       <th>Test split</th><th>Tested</th><th>Accepted</th><th>Fallbacks</th>
       <th>False<br />accepts</th><th>Necessary<br />fallbacks</th>
-      <th>Unnecessary<br />fallbacks</th>
+      <th>Conservative<br />fallbacks</th>
     </tr></thead>
     <tbody>
 <tr><td>In range</td><td>20</td><td>20</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
@@ -59,11 +61,9 @@
 <tr><td>Total</td><td>40</td><td>20</td><td>20</td><td>0</td><td>8</td><td>12</td></tr>
     </tbody>
   </table>
-  <p>The policy returned the ROM at 20 of 20 in-range points.
-     Of the 20 out-of-range fallbacks, <b>12 (60%)</b> had a ROM already
-     within tolerance. The returned solution met the tolerance at all 40 test points.</p>
-  <p>At μ = 0.74, Δ = 1.8503 × 10<sup>-2</sup> &gt; τ triggered FOM fallback. The audited e<sub>ROM</sub> = 8.2504 × 10<sup>-5</sup> ≤ τ shows this was an unnecessary fallback. At μ = 0.76, Δ = 2.5426 × 10<sup>-2</sup> &gt; τ triggered FOM fallback. The audited e<sub>ROM</sub> = 1.0971 × 10<sup>-4</sup> &gt; τ shows this was a necessary fallback.</p>
-  <p class="scope">These results concern the 40 sampled parameters and the
-     absolute error relative to the same-grid FOM.</p>
+  <p>Of the 20 out-of-range fallbacks, 8 were necessary
+     and <b>12 (60% of those fallbacks)</b> were conservative because the ROM already met tolerance.
+     The returned solution met the tolerance at 40 of 40 held-out points.</p>
+  <p>At μ = 0.74, Δ = 1.8503 × 10<sup>-2</sup> &gt; τ and e<sub>ROM</sub> = 8.2504 × 10<sup>-5</sup> ≤ τ indicate a conservative fallback. At μ = 0.76, Δ = 2.5426 × 10<sup>-2</sup> &gt; τ and e<sub>ROM</sub> = 1.0971 × 10<sup>-4</sup> &gt; τ indicate a necessary fallback.</p>
 </body>
 </html>
