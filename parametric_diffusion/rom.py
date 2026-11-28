@@ -9,6 +9,36 @@ from numpy.typing import NDArray
 from parametric_diffusion.fom import apply_bands, assemble_bands, solve_fom
 
 
+class AffinePOD:
+    """Precompute Galerkin matrices and stable residual coordinates on one grid."""
+
+    def __init__(self, basis, bands0, bands1, rhs):
+        self.basis = basis
+        self.dimension = basis.shape[1]
+        base_images = apply_bands(bands0, basis)
+        slope_images = apply_bands(bands1, basis)
+        self.reduced_base = basis.T @ base_images
+        self.reduced_slope = basis.T @ slope_images
+        self.reduced_rhs = basis.T @ rhs
+
+        # QR keeps the residual norm as a norm of coordinates even when the
+        # terms in b - A(mu) V c nearly cancel.
+        residual_columns = np.column_stack((rhs, -base_images, -slope_images))
+        self.residual_basis, factor = np.linalg.qr(residual_columns)
+        self.residual_factor = factor / sqrt(rhs.size + 1)
+
+    def evaluate(self, mu):
+        """Return Galerkin coefficients and sqrt(h)-scaled residual coordinates."""
+        coefficients = np.linalg.solve(
+            self.reduced_base + mu * self.reduced_slope, self.reduced_rhs
+        )
+        weights = np.empty(1 + 2 * self.dimension)
+        weights[0] = 1.0
+        weights[1:1 + self.dimension] = coefficients
+        weights[1 + self.dimension:] = mu * coefficients
+        return coefficients, self.residual_factor @ weights
+
+
 def build_snapshots(parameters: Iterable[float], n: int) -> NDArray[np.float64]:
     """Stack the full-order interior solutions in parameter order."""
     columns = []
