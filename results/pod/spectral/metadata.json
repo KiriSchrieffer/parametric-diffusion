@@ -1,0 +1,31 @@
+{
+  "baseline_commit": "bfcce0875651f42519e58cc469e3ad5c10323c2d",
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "blas": "scipy-openblas",
+  "os": "Linux",
+  "machine": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpu_affinity": [
+    0
+  ],
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "development": {
+    "maximum_absolute_archive_differences": {
+      "e_h": 3.868216510993783e-15,
+      "rho_h": 1.6903145549918008e-13,
+      "bound_analytic": 1.2231882173807662e-13
+    },
+    "avoided_fallbacks": {
+      "minimum_eigenvalue": 1,
+      "four_modes": 8,
+      "eight_modes": 12,
+      "reused_modes": 10
+    }
+  }
+}

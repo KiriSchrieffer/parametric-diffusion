@@ -102,6 +102,10 @@ The run regenerates the [pointwise audit, count table, solution arrays, and figu
 
 The one-page brief includes the figure and count table. To render the PDF after editing its HTML source, run `python -m experiments.fallback_brief`. [Research brief PDF](docs/POD_Fallback_Brief.pdf) · [Editable HTML](docs/POD_Fallback_Brief.html) · [Decision figure](results/pod/fallback/fallback_decisions.pdf) · [CV and SOP text](docs/Application_Text.md)
 
+## Spectral residual bounds
+
+With the same four-dimensional POD model and tolerance, the spectral experiment evaluates a bound that weights the residual along the eight lowest diffusion eigenmodes. The online policy reuses modes precomputed at nearby parameters. On each of three grids it prevented 51 of the 62 conservative fallbacks in the new 200-parameter test. [One-page research brief](docs/Spectral_Residual_Brief.pdf) · [Proof and reproduction](docs/Spectral_Residual_Bounds.md) · [Pointwise decisions and raw timings](results/pod/spectral)
+
 ## Project documents
 
 - [Project brief](docs/Parametric_Diffusion_Project_Brief.md)
