@@ -106,6 +106,10 @@ The one-page brief includes the figure and count table. To render the PDF after 
 
 With the same four-dimensional POD model and tolerance, the spectral experiment evaluates a bound that weights the residual along the eight lowest diffusion eigenmodes. The online policy reuses modes precomputed at nearby parameters. On each of three grids it prevented 51 of the 62 conservative fallbacks in the new 200-parameter test. [One-page research brief](docs/Spectral_Residual_Brief.pdf) · [Proof and reproduction](docs/Spectral_Residual_Bounds.md) · [Pointwise decisions and raw timings](results/pod/spectral)
 
+## Two-parameter diffusion and wired parallel execution
+
+The two-parameter extension varies the first two sine coefficients independently and audits 102,400 held-out parameters on three grids. At the finest grid, with four POD modes and tolerance 1e-4, reusing eight spectral modes avoided 23,773 of 40,017 conservative fallbacks. The full CPU audit took a median of 302.64 seconds on the 270K Plus, 310.41 seconds on the 285HX, and 209.58 seconds using both machines in the five primary repetitions. [Residual-bound report](output/pdf/two_parameter_error_bounds.pdf) · [Two-host performance report](output/pdf/two_host_efficiency.pdf) · [Reproduction and data guide](experiments/two_parameter/README.md)
+
 ## Project documents
 
 - [Project brief](docs/Parametric_Diffusion_Project_Brief.md)

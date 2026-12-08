@@ -1,0 +1,23 @@
+[
+  {
+    "N": 256,
+    "cases": 200,
+    "analytic": 98,
+    "reuse": 47,
+    "mismatched_decisions": 0
+  },
+  {
+    "N": 512,
+    "cases": 200,
+    "analytic": 98,
+    "reuse": 47,
+    "mismatched_decisions": 0
+  },
+  {
+    "N": 1024,
+    "cases": 200,
+    "analytic": 98,
+    "reuse": 47,
+    "mismatched_decisions": 0
+  }
+]

@@ -5,3 +5,12 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 *.asv
+
+# Local duplicate trial arrays, per-user environment details and print previews.
+/results/two_parameter/runs/
+/results/two_parameter/pilot_A.json
+/results/two_parameter/pilot_B.json
+/results/two_parameter/link.json
+/results/two_parameter/reference_*.txt
+/results/two_parameter/smoke_reference_*.txt
+/tmp/pdfs/
