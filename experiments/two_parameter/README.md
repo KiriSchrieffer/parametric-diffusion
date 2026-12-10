@@ -44,3 +44,11 @@ Use the same x64 Python and wheel builds on both machines. The benchmark used Py
 6. Render from the archived tables and numerical arrays with `python experiments/two_parameter/science_report.py` and `python experiments/two_parameter/performance_report.py`. Outputs are written to `output/pdf/`. The separate online timer measures returned solution vectors and required fallbacks, with two warm-ups and nine measured passes over 2,048 parameters.
 
 Once the timed workers have finished, `python experiments/two_parameter/transport_probe.py` measures three empty-queue handshakes through the benchmark's SSH stream. These send the full shared state, verify the same manifest on B and write `idle_transport.csv` without running any grid cases.
+
+## 285HX endurance experiment
+
+The Windows endurance controller uses 24 single-threaded workers on B. After a five-minute idle baseline and a twenty-minute loaded pilot, it schedules nine hours of paired snapshot-selection audits and three hours of online cost measurements. The primary comparison uses 24 added snapshots, rank 4, eight reused modes, N = 16,384 and tolerance 1e-4. The outer holdout stratum has 0.75 < μ₁ + μ₂ ≤ 0.9. Power measurements use B's Windows RAPL package energy counter, sampled every second.
+
+Deploy the endurance scripts alongside the matching model sources in B's study directory with its existing `runtime-31210` interpreter. From that directory run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File experiments/two_parameter/start_endurance.ps1 -RunId <unique-id>`. The on-demand Windows task runs independently of SSH. It writes the protocol, calibration, raw telemetry, selections, pointwise scientific results and progress under `results/endurance/runs/<unique-id>/`. The controller records interrupted experiments as separate runs.
+
+On A, configure the four existing SSH settings described above and run `python experiments/two_parameter/endurance_collect.py <unique-id> --watch` with Matplotlib available. The collector mirrors completed data and live logs, retries connection failures and draws the final load, power and throughput curves. Inspect `status.json` for the current stage, `pilot-quality.json` for the transition to the formal workload and `acceptance.json` for the numerical checks, stability criteria, energy costs and paired scientific result.

@@ -13,4 +13,5 @@ __pycache__/
 /results/two_parameter/link.json
 /results/two_parameter/reference_*.txt
 /results/two_parameter/smoke_reference_*.txt
+/results/endurance/runs/
 /tmp/pdfs/
