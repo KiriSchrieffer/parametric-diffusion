@@ -27,12 +27,12 @@ $$
 $$
 
 $$
-\rho=\sqrt h\,\lVert r\rVert_2,\qquad e=\sqrt h\,\lVert u_h-u_k\rVert_2.
+\rho=\sqrt{h} \lVert r\rVert_2,\qquad e=\sqrt{h} \lVert u_h-u_k\rVert_2.
 $$
 
 The reference is a direct solve on the **same grid**. This measures reduction error and leaves the PDE discretization error separate.
 
-Accept $u_k$ if the analytic bound $B_0\le\tau$. Otherwise try a second bound $B$. Fall back to the full solve exactly when $B_{\mathrm{eff}}=\min(B_0,B)>\tau$. The audit uses the full solution to classify decisions, even for accepted cases. An **unnecessary fallback** under the baseline has $B_0>\tau$ and $e\le\tau$. A **false acceptance** has $B_{\mathrm{eff}}\le\tau$ and $e>\tau$. The online policy never needs $e$.
+Accept $u_k$ if the analytic bound $B_0\le\tau$. Otherwise try a second bound $B$. Fall back to the full solve exactly when $B_{\mathrm{eff}}=\min(B_0,B)\gt\tau$. The audit uses the full solution to classify decisions, even for accepted cases. An **unnecessary fallback** under the baseline has $B_0\gt\tau$ and $e\le\tau$. A **false acceptance** has $B_{\mathrm{eff}}\le\tau$ and $e\gt\tau$. The online policy never needs $e$.
 
 ## Spectral bound
 
@@ -71,11 +71,11 @@ $$
 Now $h\lVert w\rVert_{A_\nu}^2=h r^\top w\le\rho d$ and $\lVert z\rVert_2\le\lVert z\rVert_{A_\mu}/\sqrt{c_\mu\ell_1}$. The triangle inequality yields
 
 $$
-e\le \sqrt h\,(\lVert w\rVert_2+\lVert z\rVert_2)
+e\le \sqrt{h} (\lVert w\rVert_2+\lVert z\rVert_2)
 \le d+\frac{\delta\sqrt{\rho d}}{c_\mu\sqrt{\ell_1 c_\nu}}=B_{\mathrm{reuse}}.
 $$
 
-The correction vanishes at the anchor. The [implementation](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/experiments/two_parameter/model.py) uses QR factorizations to represent $\sqrt h\,r$ in a fixed basis and precompute the weighted projections. Online, a small matrix product and a norm give $d$ without forming $w$ or solving an eigenproblem. The [modal routine](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/parametric_diffusion/spectral_bound.py) uses the ninth eigenvalue only for the tail. The two-parameter audit computes 17 eigenpairs together to compare 4, 8 and 16 retained modes.
+The correction vanishes at the anchor. The [implementation](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/experiments/two_parameter/model.py) uses QR factorizations to represent $\sqrt{h} r$ in a fixed basis and precompute the weighted projections. Online, a small matrix product and a norm give $d$ without forming $w$ or solving an eigenproblem. The [modal routine](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/parametric_diffusion/spectral_bound.py) uses the ninth eigenvalue only for the tail. The two-parameter audit computes 17 eigenpairs together to compare 4, 8 and 16 retained modes.
 
 ## One parameter
 
@@ -83,7 +83,7 @@ The [fixed protocol](https://github.com/KiriSchrieffer/parametric-diffusion/blob
 
 The original 40 development cases split evenly between $[0,0.5]$ and $(0.5,0.9]$. For validation I divided each interval into 100 equal strata and took the point one third of the way through each stratum. These [200 values](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/results/pod/spectral/parameters.csv) exclude all training, calibration, development and anchor points. The same values appear on each grid, giving 600 grid–parameter cases.
 
-| Sample | $N$ | Queries | Analytic calls | Required ($e>\tau$) | Calls with reuse | Unnecessary calls avoided |
+| Sample | $N$ | Queries | Analytic calls | Required ($e\gt\tau$) | Calls with reuse | Unnecessary calls avoided |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Development | 256 | 40 | 20 | 8 | 10 | 10 / 12 |
 | Holdout | 256 | 200 | 98 | 36 | 47 | 51 / 62 |
@@ -107,7 +107,7 @@ On the finest grid ($N=16{,}384$, $k=4$, $\tau=10^{-4}$), all 102,400 queries tr
 | Eight recomputed modes | 1.02 | 62,786 | 403 | 39,614 (99.0%) |
 | Eight reused modes | 1.94 | 78,627 | 16,244 | 23,773 (59.4%) |
 
-The median measures tightness over cases with $e>10^{-12}$. The [two-parameter summary](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/experiments/two_parameter/summarize.py) uses $B_{\mathrm{eff}}/e$ and the one-parameter archive reports the raw candidate ratio $B/e$. A tighter bound avoids a solve only when it crosses the tolerance.
+The median measures tightness over cases with $e\gt 10^{-12}$. The [two-parameter summary](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/experiments/two_parameter/summarize.py) uses $B_{\mathrm{eff}}/e$ and the one-parameter archive reports the raw candidate ratio $B/e$. A tighter bound avoids a solve only when it crosses the tolerance.
 
 **Extrapolation limits the savings.** Outside the training triangle, 50,948 of 51,200 rank-four solutions exceeded tolerance. Reuse avoided just 7 of the 252 unnecessary calls there and 23,766 inside. Increasing the POD rank to eight reduced the outside failure count to 31,591. Improving the approximation and tightening its bound address different sources of cost. Adaptive snapshot selection remains a question for future work.
 
@@ -127,7 +127,7 @@ The [two-parameter timer](https://github.com/KiriSchrieffer/parametric-diffusion
 
 Direct solves always use the banded solver. The other policies pay for the reduced solve and checks, then reconstruct the accepted vector or perform the full solve. The timer excludes POD construction, anchor spectra, other setup and reference audits. On the coarsest grid the extra checks cost more than the solves they saved. These host-specific online times do not establish a total saving after setup.
 
-The [81 timing records](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/results/two_parameter/online_timing.csv) contain no standalone timing for the first eigenvalue or recomputed modes. How much time either would take in the two-parameter setting remains unmeasured. The separate [one-parameter benchmark](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/results/pod/spectral/timing_summary.csv) includes recomputed modes, with two warm-ups and 24 measured passes of 200 queries per grid. It records setup separately.
+The [81 timing records](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/results/two_parameter/online_timing.csv) contain no standalone timing for the first eigenvalue or recomputed modes. Their decision counts alone cannot establish a speedup. The separate [one-parameter benchmark](https://github.com/KiriSchrieffer/parametric-diffusion/blob/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827/results/pod/spectral/timing_summary.csv) includes recomputed modes, with two warm-ups and 24 measured passes of 200 queries per grid. It records setup separately and does not time the first-eigenvalue check on its own.
 
 ## Reproduction
 
