@@ -1,6 +1,18 @@
 # Parametric Diffusion
 
-This project studies whether a residual-based error estimate can determine when a POD–Galerkin reduced-order model (ROM) meets a prescribed tolerance. If the estimate exceeds the tolerance, the solver falls back to a full-order model (FOM). The current experiments measure accuracy and fallback frequency.
+## Spectral error bounds for parametric diffusion
+
+**When can we trust a reduced solution and skip a full solve?** I studied steady one-dimensional diffusion with two parameters controlling the diffusivity. When a residual bound called for a full solve, I checked whether the rank-four POD–Galerkin solution already met a discrete $L^2$ tolerance of $10^{-4}$ on the same grid.
+
+A scalar bound treats every residual component as if it were amplified as much as the first mode. I weighted the first eight eigenmodes separately, bounded the tail with the ninth eigenvalue and derived a correction for reusing spectra at nearby parameters.
+
+- **Two parameters.** At $N=16{,}384$ grid intervals, the analytic bound called for a full solve on all 102,400 held-out pairs. **40,017 were unnecessary**. Computing the smallest eigenvalue alone avoided none. Recomputing modes avoided 39,614 (99.0%), and reuse from 55 precomputed points avoided 23,773 (59.4%). The double-precision audit found no false acceptances.
+- **One parameter.** Reuse avoided 10 of 12 unnecessary calls in development and 51 of 62 on each of three grids with the same 200 new test values.
+- **Limits.** Outside the training region, 50,948 of 51,200 two-parameter approximations exceeded tolerance. A tighter bound cannot fix that error. In a separate two-parameter benchmark excluding setup, reuse took 12.4% less time than analytic fallback on the finest grid and 12.2% more on the coarsest.
+
+[Research overview and derivation](docs/Research_Overview.md) · [Decision counts](docs/Research_Overview.md#two-parameters) · [Online timings](docs/Research_Overview.md#online-timings) · [Reproduce the checks](docs/Research_Overview.md#reproduction)
+
+The [archived study](https://github.com/KiriSchrieffer/parametric-diffusion/tree/2e501fc387aeb0ccb6a0a2a22d04fe99354fe827) contains the spectral experiments and data. The sections below document the original one-parameter benchmark and its full-order model (FOM) and reduced-order model (ROM).
 
 ## Benchmark
 
